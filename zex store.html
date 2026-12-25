@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="giG4M4uhUqeKKChBOe80LlFYLQn1HyJW2DMSLyzNsX4" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZEX STORE - Video editing, AI videos and logo design</title>
+<meta name="description" content="ZEX STORE offers video editing, AI videos, logo making and photo editing. Order on WhatsApp.">
+<meta name="claude:search" content="ZEX STORE is a freelance service store for video editing, AI videos, logos, photo editing and a CapCut Pro plan. Visitors filter services, add them to a cart and send the order on WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ff;--card:#fff;--ink:#17163a;--mute:#565578;--acc:#3d32d9;--on:#fff;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121129;--card:#1d1b3d;--ink:#f0efff;--mute:#b3b1d6;--acc:#a9a2ff;--on:#121129;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121129;--card:#1d1b3d;--ink:#f0efff;--mute:#b3b1d6;--acc:#a9a2ff;--on:#121129;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(2.2rem,8vw,4.2rem);line-height:1;max-width:14ch;margin:40px 0 12px}
+p{color:var(--mute);margin:0 0 12px}
+button{font:inherit;border:2px solid var(--acc);background:transparent;color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+button.main,button[aria-pressed="true"]{background:var(--acc);color:var(--on)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+article{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cover{height:130px;border-radius:8px;display:grid;place-items:center;font-size:2rem;font-weight:700;color:#17163a}
+article h2{font-size:1.15rem;margin:0}article p{margin:0;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:14px;width:min(420px,92vw);padding:20px}
+dialog::backdrop{background:#0009}
+ul{list-style:none;padding:0}li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<header><strong>ZEX STORE</strong><button id="open">Cart (0)</button></header>
+<h1>Video editing and design, ordered on WhatsApp.</h1>
+<p>Pick a service, then send your order. <a href="https://wa.me/923286490966" target="_blank" rel="noopener" style="color:var(--acc)">Chat on +92 328 6490966</a></p>
+<nav id="filters" aria-label="Service type"></nav>
+<section id="grid"></section>
+</main>
+<dialog id="cart">
+<div class="row"><h2>Your cart</h2><button id="close">Close</button></div>
+<ul id="items"></ul>
+<p id="total"></p>
+<a id="pay" target="_blank" rel="noopener" style="display:inline-block;background:var(--acc);color:var(--on);padding:9px 16px;border-radius:8px;text-decoration:none">Order on WhatsApp</a>
+</dialog>
+<script>
+const P=[
+["1 minute short editing","Video",10,"Editing for one short video, up to 1 minute.","#ffd166"],
+["10 minute long video editing","Video",50,"Editing for one long video, up to 10 minutes.","#9be7c4"],
+["1 minute AI video","AI video",20,"Send your idea and get an AI-made video.","#ffadc6"],
+["Logo making","Design",5,"A logo for your brand or channel.","#ffb88a"],
+["Photo editing","Design",5,"Editing for your photo.","#a8d8ff"],
+["CapCut Pro plan","Plans",25,"Ask on WhatsApp for plan details.","#d3c2ff"]];
+const $=id=>document.getElementById(id);
+let cart=[],type="All";
+try{cart=JSON.parse(localStorage.getItem("zex-cart"))||[]}catch(e){}
+cart=cart.filter(i=>P[i]);
+function draw(){
+$("filters").innerHTML=["All",...new Set(P.map(p=>p[1]))].map(t=>`<button data-t="${t}" aria-pressed="${t==type}">${t}</button>`).join("");
+$("grid").innerHTML=P.map((p,i)=>type!="All"&&p[1]!=type?"":`<article><div class="cover" style="background:${p[4]}">${p[1]}</div><h2>${p[0]}</h2><p>${p[3]}</p><div class="row"><strong>$${p[2]}</strong><button class="main" data-add="${i}" ${cart.includes(i)?"disabled":""}>${cart.includes(i)?"In cart":"Add to cart"}</button></div></article>`).join("");
+$("open").textContent=`Cart (${cart.length})`;
+$("items").innerHTML=cart.map(i=>`<li class="row"><span>${P[i][0]}, $${P[i][2]}</span><button data-del="${i}">Remove</button></li>`).join("")||"<li>Your cart is empty. Add a service to start.</li>";
+$("total").textContent="Total: $"+cart.reduce((s,i)=>s+P[i][2],0);
+$("pay").hidden=!cart.length;$("pay").style.display=cart.length?"inline-block":"none";
+$("pay").href="https://wa.me/923286490966?text="+encodeURIComponent("Hello ZEX STORE, I want to order:\n"+cart.map(i=>`- ${P[i][0]}: $${P[i][2]}`).join("\n")+"\n"+$("total").textContent);
+try{localStorage.setItem("zex-cart",JSON.stringify(cart))}catch(e){}
+}
+document.addEventListener("click",e=>{
+const b=e.target.closest("button");if(!b)return;
+const d=b.dataset;
+if(d.t)type=d.t;
+else if(d.add)cart.push(+d.add);
+else if(d.del)cart=cart.filter(i=>i!=d.del);
+else if(b.id=="open")$("cart").showModal();
+else if(b.id=="close")$("cart").close();
+draw();
+});
+draw();
+</script>
+</body>
+</html>
